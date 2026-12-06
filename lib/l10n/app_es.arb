@@ -1,0 +1,39 @@
+{
+  "@@locale": "es",
+  "amount": "Cantidad",
+  "okay": "Aceptar",
+  "debitAccount": "Cuenta débito",
+  "creditAccount": "Cuenta crédito",
+  "remarks": "Observaciones",
+  "fromDate": "Desde",
+  "selectFromDate": "Seleccionar fecha desde",
+  "toDate": "Hasta",
+  "selectToDate": "Seleccionar fecha hasta",
+  "signIn": "Iniciar sesión",
+  "welcome": "Bienvenido",
+  "forgetPassword": "Olvidó contraseña",
+  "userId": "Usuario",
+  "password": "Contraseña",
+  "invalidUserNameOrPassword": "Usuario o contraseña inválidos",
+  "chatbotName": "Chatbot",
+  "settings": "Ajustes",
+  "appLocale": "Idioma de la app",
+  "save": "Guardar",
+
+  "disputeInvoiceTitle": "Factura de disputa",
+  "referenceLabel": "Referencia",
+  "serviceLabel": "Servicio",
+  "statusLabel": "Estado",
+  "dateLabel": "Fecha",
+  "detailsLabel": "Detalles",
+  "generatedOnLabel": "Generado el",
+  "downloadSuccessTitle": "Descargado",
+  "downloadSuccessMessage": "Factura guardada en documentos",
+  "downloadFailedTitle": "Descarga fallida",
+  "downloadInvoiceButton": "Descargar factura",
+
+  "transactionReceiptTitle": "Recibo de transacción",
+  "@transactionReceiptTitle": {
+    "description": "Título usado en PDFs de recibo de transacción"
+  }
+}

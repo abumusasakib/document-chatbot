@@ -1,0 +1,91 @@
+{
+  "@@locale": "en",
+  "amount": "Amount",
+  "@amount": {
+    "description": "Label for amounts shown in the UI"
+  },
+
+  "okay": "Okay",
+  "@okay": {
+    "description": "Generic OK/confirmation label"
+  },
+
+  "debitAccount": "Debit Account",
+  "@debitAccount": {
+    "description": "Label for the debit account field"
+  },
+
+  "creditAccount": "Credit Account",
+  "@creditAccount": {
+    "description": "Label for the credit account field"
+  },
+
+  "remarks": "Remarks",
+  "@remarks": {
+    "description": "Label for free-text remarks"
+  },
+
+  "fromDate": "From Date",
+  "@fromDate": {
+    "description": "Label for the start date in a date range"
+  },
+
+  "selectFromDate": "Select From Date",
+  "@selectFromDate": {
+    "description": "Hint text shown when the from-date is not selected"
+  },
+
+  "toDate": "To Date",
+  "@toDate": {
+    "description": "Label for the end date in a date range"
+  },
+
+  "selectToDate": "Select To Date",
+  "@selectToDate": {
+    "description": "Hint text shown when the to-date is not selected"
+  },
+
+  "signIn": "Sign In",
+  "welcome": "Welcome",
+  "forgetPassword": "Forgot password",
+  "userId": "User",
+  "password": "Password",
+  "invalidUserNameOrPassword": "Invalid username or password",
+  "chatbotName": "Document Assistant",
+  "chatbotSubtitle": "On-Device AI Assistant",
+  "settings": "Settings",
+  "appLocale": "App Locale",
+  "save": "Save",
+
+  "typeOrSpeakHere": "Type or speak here",
+  "swipeToCancel": "Swipe left to cancel",
+  "holdToRecord": "Hold to record, release to send",
+  "whoAreYou": "Who are you?",
+  "whatCanYouDo": "What can you do?",
+  "welcomeText": "Welcome to the Digital Assistant. How can I help you today?",
+  "welcomeHintOne": "To know who I am, ask or write: \"Who are you?\"",
+  "welcomeHintTwo": "To see what I can do, ask or write: \"What can you do?\"",
+  "welcomeHintThree": "Or tap the shortcut buttons below.",
+  "viewSource": "View Source",
+  "citations": "Citations",
+  "close": "Close",
+  "section": "Section",
+  "score": "Score",
+
+  "disputeInvoiceTitle": "Dispute Invoice",
+  "referenceLabel": "Reference",
+  "serviceLabel": "Service",
+  "statusLabel": "Status",
+  "dateLabel": "Date",
+  "detailsLabel": "Details",
+  "generatedOnLabel": "Generated on",
+  "downloadSuccessTitle": "Downloaded",
+  "downloadSuccessMessage": "Invoice saved to documents",
+  "downloadFailedTitle": "Download failed",
+  "downloadInvoiceButton": "Download Invoice",
+
+  "transactionReceiptTitle": "Transaction Receipt",
+  "@transactionReceiptTitle": {
+    "description": "Title used on transaction receipt PDFs"
+  }
+}

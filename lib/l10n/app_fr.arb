@@ -1,0 +1,39 @@
+{
+  "@@locale": "fr",
+  "amount": "Montant",
+  "okay": "OK",
+  "debitAccount": "Compte débit",
+  "creditAccount": "Compte crédit",
+  "remarks": "Remarques",
+  "fromDate": "Depuis",
+  "selectFromDate": "Sélectionner la date de début",
+  "toDate": "Jusqu'\u00e0",
+  "selectToDate": "Sélectionner la date de fin",
+  "signIn": "Se connecter",
+  "welcome": "Bienvenue",
+  "forgetPassword": "Mot de passe oublié",
+  "userId": "Utilisateur",
+  "password": "Mot de passe",
+  "invalidUserNameOrPassword": "Nom d'utilisateur ou mot de passe invalide",
+  "chatbotName": "Chatbot",
+  "settings": "Paramètres",
+  "appLocale": "Langue de l'application",
+  "save": "Enregistrer",
+
+  "disputeInvoiceTitle": "Facture de litige",
+  "referenceLabel": "R\u00e9f\u00e9rence",
+  "serviceLabel": "Service",
+  "statusLabel": "Statut",
+  "dateLabel": "Date",
+  "detailsLabel": "D\u00e9tails",
+  "generatedOnLabel": "G\u00e9n\u00e9r\u00e9 le",
+  "downloadSuccessTitle": "T\u00e9l\u00e9charg\u00e9",
+  "downloadSuccessMessage": "Facture enregistr\u00e9e dans les documents",
+  "downloadFailedTitle": "\u00c9chec du t\u00e9l\u00e9chargement",
+  "downloadInvoiceButton": "T\u00e9l\u00e9charger la facture",
+
+  "transactionReceiptTitle": "Recu de transaction",
+  "@transactionReceiptTitle": {
+    "description": "Titre utilisé sur les PDF de reçu de transaction"
+  }
+}

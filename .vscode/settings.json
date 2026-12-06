@@ -1,0 +1,6 @@
+{
+  "java.configuration.updateBuildConfiguration": "interactive",
+  "dart.flutterSdkPath": ".fvm/versions/3.35.3",
+  "cmake.sourceDirectory": "D:/work/Celloscope_Ltd/notes/on-device-ml/chatbot-app/document-chatbot/linux",
+  "java.compile.nullAnalysis.mode": "automatic"
+}

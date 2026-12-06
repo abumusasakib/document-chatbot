@@ -1,0 +1,16 @@
+{
+  "catalog": [
+    {
+      "name": "shared_context",
+      "file": "assets/knowledge/index_shared_context.json",
+      "chunk_count": 112
+    },
+    {
+      "name": "cloudcamp_mcp",
+      "file": "assets/knowledge/index_cloudcamp_mcp.json",
+      "chunk_count": 132
+    }
+  ],
+  "master": "assets/knowledge/index.json",
+  "total_chunks": 244
+}

@@ -1,0 +1,37 @@
+{
+  "es": [
+    "chatbotSubtitle",
+    "typeOrSpeakHere",
+    "swipeToCancel",
+    "holdToRecord",
+    "whoAreYou",
+    "whatCanYouDo",
+    "welcomeText",
+    "welcomeHintOne",
+    "welcomeHintTwo",
+    "welcomeHintThree",
+    "viewSource",
+    "citations",
+    "close",
+    "section",
+    "score"
+  ],
+
+  "fr": [
+    "chatbotSubtitle",
+    "typeOrSpeakHere",
+    "swipeToCancel",
+    "holdToRecord",
+    "whoAreYou",
+    "whatCanYouDo",
+    "welcomeText",
+    "welcomeHintOne",
+    "welcomeHintTwo",
+    "welcomeHintThree",
+    "viewSource",
+    "citations",
+    "close",
+    "section",
+    "score"
+  ]
+}
