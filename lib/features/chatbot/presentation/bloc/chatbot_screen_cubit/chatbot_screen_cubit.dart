@@ -65,6 +65,14 @@ class ChatbotScreenCubit extends Cubit<ChatbotScreenState> {
         updateLastEntity(entity);
         return;
       }
+      // The very first streaming event can arrive before any text has
+      // actually streamed in yet (genericText still empty) — swapping the
+      // loader out for this would show a blank response bubble instead of
+      // the dots. Keep the loader up until there's real text to replace it
+      // with.
+      if (entity is GenericInfoEntity && entity.genericText.isEmpty) {
+        return;
+      }
     }
 
     entityAddAndScroll(entity);
@@ -82,6 +90,13 @@ class ChatbotScreenCubit extends Cubit<ChatbotScreenState> {
     if (entity == null) return;
 
     final entityList = [...state.listOfEntity];
+    // The three-dot loader is only meant to cover the gap before a response
+    // starts arriving — once any real entity (the streamed response, an
+    // error, etc.) is about to appear, drop it immediately rather than
+    // leaving it on screen alongside the thing it was standing in for.
+    if (entity is! LeftLoaderEntity) {
+      entityList.removeWhere((element) => element is LeftLoaderEntity);
+    }
     entityList.add(entity);
 
     emit(state.copyWith(listOfEntity: entityList));

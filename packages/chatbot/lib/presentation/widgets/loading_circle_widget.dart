@@ -18,6 +18,6 @@ class LoadingCircleAnimationWidget extends StatelessWidget {
     final path = isGreen
         ? ImageRes.loadingGreenCircleAnimation
         : ImageRes.loadingWhiteCircleAnimation;
-    return Lottie.asset(path, height: height, width: width);
+    return Lottie.asset(path, height: height, width: width, fit: BoxFit.contain);
   }
 }

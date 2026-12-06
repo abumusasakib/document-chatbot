@@ -33,6 +33,15 @@ class ChatbotResponseTextWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final widgetWidth = (MediaQuery.of(context).size.width) - 165;
+    // StreamingMarkdown takes a MarkdownTheme, not a plain TextStyle — when
+    // none is supplied it derives its body color from the ambient
+    // ThemeData's onSurface color (near-black), which is illegible on this
+    // card's dark green background. [style] (chatComponentTitleStyle, white)
+    // is this widget's own intended text color, so thread it through here
+    // rather than let the markdown renderer pick its own fallback.
+    final markdownTheme = MarkdownTheme.fromTheme(
+      Theme.of(context),
+    ).copyWith(bodyStyle: style);
     return Align(
       alignment: Alignment.topLeft,
       child: Card(
@@ -53,12 +62,14 @@ class ChatbotResponseTextWidget extends StatelessWidget {
                 ? StreamingMarkdown(
                     controller: streamController!,
                     selectable: true,
+                    theme: markdownTheme,
                     citationBuilder: citationBuilder,
                     onTapCitation: onTapCitation,
                   )
                 : StreamingMarkdown.static(
                     data: text,
                     selectable: true,
+                    theme: markdownTheme,
                     citationBuilder: citationBuilder,
                     onTapCitation: onTapCitation,
                   ),
