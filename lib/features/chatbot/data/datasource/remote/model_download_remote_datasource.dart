@@ -27,19 +27,35 @@ class ModelDownloadRemoteDataSourceImpl implements ModelDownloadRemoteDataSource
   Future<void> downloadFile(String url, File file, {String? message}) async {
     log('Starting model component download. URL: $url, Destination: ${file.path}');
     await file.parent.create(recursive: true);
-    
+
+    // Download into a `.part` sibling first, only renaming to the final
+    // destination once the transfer is fully complete. This keeps
+    // `file.exists()` meaningful to callers (never true for a partial/
+    // interrupted download) and lets a retry resume via a Range request
+    // instead of discarding already-downloaded bytes and starting over —
+    // large model downloads on a slow/flaky connection can easily outlast
+    // a single attempt (e.g. a time-limited signed CDN URL), so restarting
+    // from zero every time can make the download effectively never finish.
+    final partFile = File('${file.path}.part');
+    var resumeOffset = await partFile.exists() ? await partFile.length() : 0;
+
     final displayMessage = message ?? 'Downloading model components...';
     progressCubit.show(message: displayMessage);
-    
+
     try {
       final apiResult = ApiResult<http.StreamedResponse>();
-      
+
       final response = await SafeRunner.runSafe(
-        () => downloadApi.download(url).catchError((Object e) {
-          log('Error during API request for download: $e');
-          apiResult.setError(e);
-          throw e;
-        }),
+        () => downloadApi
+            .download(
+              url,
+              headers: resumeOffset > 0 ? {'Range': 'bytes=$resumeOffset-'} : null,
+            )
+            .catchError((Object e) {
+              log('Error during API request for download: $e');
+              apiResult.setError(e);
+              throw e;
+            }),
       );
       if (response != null) {
         apiResult.setData(response);
@@ -47,29 +63,54 @@ class ModelDownloadRemoteDataSourceImpl implements ModelDownloadRemoteDataSource
 
       final responseData = apiResult.getData;
 
-      if (responseData == null || responseData.statusCode != 200) {
-        final errorMsg = 'Failed to download file: status code ${responseData?.statusCode}';
-        log(errorMsg);
-        throw ApiException(statusCode: responseData?.statusCode ?? 500, body: errorMsg);
+      if (responseData == null) {
+        throw ApiException(statusCode: 500, body: 'Failed to download file: no response');
       }
-      
-      final contentLength = responseData.contentLength ?? 0;
-      var bytesReceived = 0;
-      log('Response received. Status: ${responseData.statusCode}, Content length: $contentLength bytes');
-      
-      final fileSink = file.openWrite();
+
+      // The server may ignore our Range request (e.g. no range support) and
+      // return a fresh 200 with the whole file — in that case we must not
+      // append onto what we already have, or the file ends up corrupted.
+      final isResuming = responseData.statusCode == 206;
+      if (!isResuming) {
+        resumeOffset = 0;
+        if (await partFile.exists()) {
+          await partFile.delete();
+        }
+      }
+
+      if (responseData.statusCode != 200 && responseData.statusCode != 206) {
+        final errorMsg = 'Failed to download file: status code ${responseData.statusCode}';
+        log(errorMsg);
+        throw ApiException(statusCode: responseData.statusCode, body: errorMsg);
+      }
+
+      final totalLength = (responseData.contentLength ?? 0) + resumeOffset;
+      var bytesReceived = resumeOffset;
+      log(
+        'Response received. Status: ${responseData.statusCode}, '
+        'Resuming from: $resumeOffset, Total length: $totalLength bytes',
+      );
+
+      final fileSink = partFile.openWrite(
+        mode: isResuming ? FileMode.append : FileMode.write,
+      );
       try {
         await for (final chunk in responseData.stream) {
           fileSink.add(chunk);
           bytesReceived += chunk.length;
-          if (contentLength > 0) {
-            final progress = bytesReceived / contentLength;
+          if (totalLength > 0) {
+            final progress = bytesReceived / totalLength;
             progressCubit.updateProgress(progress, message: displayMessage);
           }
         }
       } finally {
         await fileSink.close();
       }
+
+      // Only now is the file actually complete — move it into place so a
+      // half-finished transfer never appears as a ready model to a caller
+      // that only checks `file.exists()`.
+      await partFile.rename(file.path);
       log('Model component download completed successfully. Total bytes: $bytesReceived');
     } catch (e) {
       log('Exception occurred during model download: $e');
