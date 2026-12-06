@@ -11,7 +11,7 @@ import 'package:document_chatbot/features/rag/data/services/llamacpp_generation_
 import 'package:document_chatbot/features/rag/domain/usecase/answer_rag_query_usecase.dart';
 import 'package:document_chatbot/features/rag/domain/usecase/ingest_asset_index_usecase.dart';
 import 'package:document_chatbot/features/rag/domain/usecase/ingest_document_usecase.dart';
-import 'package:document_chatbot/features/rag/mapper/document_chunk_mapper.dart';
+import 'package:document_chatbot/features/rag/data/mapper/document_chunk_mapper.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

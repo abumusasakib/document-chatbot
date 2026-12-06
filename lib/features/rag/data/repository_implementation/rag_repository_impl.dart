@@ -6,7 +6,7 @@ import 'package:document_chatbot/features/rag/data/model/document_chunk_model.da
 import 'package:document_chatbot/features/rag/domain/entity/document_chunk_entity.dart';
 import 'package:document_chatbot/features/rag/domain/entity/rag_response_entity.dart';
 import 'package:document_chatbot/features/rag/domain/repository/rag_repository.dart';
-import 'package:document_chatbot/features/rag/mapper/document_chunk_mapper.dart';
+import 'package:document_chatbot/features/rag/data/mapper/document_chunk_mapper.dart';
 
 @LazySingleton(as: RagRepository)
 class RagRepositoryImpl extends Repository implements RagRepository {

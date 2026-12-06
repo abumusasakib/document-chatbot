@@ -9,7 +9,7 @@ import 'package:document_chatbot/features/chatbot/data/model/audio/audio_to_text
 import 'package:document_chatbot/features/chatbot/domain/entity/audio/audio_to_text_response_entity.dart';
 import 'package:document_chatbot/features/chatbot/domain/repository/audio_to_text_repository.dart';
 import 'package:chatbot/domain/mapper/audio_mapper.dart';
-import 'package:document_chatbot/features/chatbot/mapper/audio/audio_to_text_mapper.dart';
+import 'package:document_chatbot/features/chatbot/data/mapper/audio_to_text_mapper.dart';
 import 'package:document_chatbot/features/chatbot/data/datasource/local/local_speech_processor.dart';
 import 'package:document_chatbot/features/chatbot/data/datasource/remote/model_download_remote_datasource.dart';
 import 'package:document_chatbot/core/http_client/api_config.dart';

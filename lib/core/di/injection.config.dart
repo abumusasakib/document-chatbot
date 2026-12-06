@@ -9,7 +9,6 @@
 // coverage:ignore-file
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-
 import 'package:chatbot/domain/mapper/audio_mapper.dart' as _i741;
 import 'package:connectivity_plus/connectivity_plus.dart' as _i895;
 import 'package:get_it/get_it.dart' as _i174;
@@ -26,6 +25,7 @@ import '../../features/chatbot/data/datasource/local/local_speech_processor.dart
     as _i901;
 import '../../features/chatbot/data/datasource/remote/model_download_remote_datasource.dart'
     as _i648;
+import '../../features/chatbot/data/mapper/audio_to_text_mapper.dart' as _i767;
 import '../../features/chatbot/data/repository_implementation/audio_to_text_repository_impl.dart'
     as _i648;
 import '../../features/chatbot/data/repository_implementation/document_rag_chatbot_repository_impl.dart'
@@ -37,7 +37,6 @@ import '../../features/chatbot/domain/repository/chatbot_repository.dart'
 import '../../features/chatbot/domain/usecase/get_audio_to_text.dart' as _i622;
 import '../../features/chatbot/domain/usecase/get_chatbot_response.dart'
     as _i921;
-import '../../features/chatbot/mapper/audio/audio_to_text_mapper.dart' as _i45;
 import '../../features/chatbot/presentation/bloc/chatbot_cubit/chatbot_response_cubit.dart'
     as _i46;
 import '../../features/chatbot/presentation/bloc/speech_to_text_cubit/speech_to_text_cubit.dart'
@@ -55,6 +54,7 @@ import '../../features/pdf_extractor/domain/services/i_pdf_text_extractor.dart'
 import '../../features/rag/core/di/rag_module.dart' as _i282;
 import '../../features/rag/data/datasource/local/vector_local_datasource.dart'
     as _i927;
+import '../../features/rag/data/mapper/document_chunk_mapper.dart' as _i455;
 import '../../features/rag/data/repository_implementation/rag_repository_impl.dart'
     as _i211;
 import '../../features/rag/data/services/asset_index_loader_service.dart'
@@ -73,7 +73,6 @@ import '../../features/rag/domain/usecase/ingest_asset_index_usecase.dart'
     as _i539;
 import '../../features/rag/domain/usecase/ingest_document_usecase.dart'
     as _i687;
-import '../../features/rag/mapper/document_chunk_mapper.dart' as _i941;
 import '../http_client/api_client.dart' as _i742;
 import '../http_client/api_config.dart' as _i481;
 import '../network/connection_checker.dart' as _i1050;
@@ -101,7 +100,7 @@ extension GetItInjectableX on _i174.GetIt {
       () => networkModule.progressIndicatorListenerCubit,
     );
     gh.lazySingleton<_i741.AudioMapper>(() => chatbotSupportModule.audioMapper);
-    gh.lazySingleton<_i45.AudioToTextMapper>(
+    gh.lazySingleton<_i767.AudioToTextMapper>(
       () => chatbotSupportModule.audioToTextMapper,
     );
     gh.lazySingleton<_i927.VectorLocalDataSource>(
@@ -123,9 +122,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i650.IPdfTextExtractor>(
       () => _i340.PureDartPdfTextExtractor(),
     );
-    gh.lazySingleton<_i941.DocumentChunkMapper>(
-      () => _i941.DocumentChunkMapperImpl(),
-    );
     gh.lazySingleton<_i901.LocalSpeechProcessor>(
       () => _i901.LocalSpeechProcessorImpl(),
     );
@@ -137,6 +133,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i1020.SaveLocaleUsecase>(
       () => commonModule.saveLocaleUsecase(gh<_i230.LocaleRepository>()),
+    );
+    gh.lazySingleton<_i455.DocumentChunkMapper>(
+      () => _i455.DocumentChunkMapperImpl(),
     );
     gh.lazySingleton<_i742.ApiClient>(
       () =>
@@ -156,7 +155,30 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i294.RagRepository>(
       () => _i211.RagRepositoryImpl(
         vectorLocalDataSource: gh<_i927.VectorLocalDataSource>(),
-        mapper: gh<_i941.DocumentChunkMapper>(),
+        mapper: gh<_i455.DocumentChunkMapper>(),
+      ),
+    );
+    gh.lazySingleton<_i648.ModelDownloadRemoteDataSource>(
+      () => _i648.ModelDownloadRemoteDataSourceImpl(
+        downloadApi: gh<_i1046.ChatBotDownloadApi>(),
+        progressCubit: gh<_i685.ProgressIndicatorListenerCubit>(),
+      ),
+    );
+    gh.lazySingleton<_i1053.AudioToTextRepository>(
+      () => _i648.AudioToTextRepositoryImpl(
+        audioMappper: gh<_i741.AudioMapper>(),
+        audioToTextMapper: gh<_i767.AudioToTextMapper>(),
+        localSpeechProcessor: gh<_i901.LocalSpeechProcessor>(),
+        modelDownloadRemoteDataSource:
+            gh<_i648.ModelDownloadRemoteDataSource>(),
+        apiConfig: gh<_i481.APIConfig>(),
+      ),
+    );
+    gh.lazySingleton<_i539.IngestAssetIndexUseCase>(
+      () => _i539.IngestAssetIndexUseCase(
+        embeddingService: gh<_i754.IEmbeddingService>(),
+        ragRepository: gh<_i294.RagRepository>(),
+        assetIndexLoader: gh<_i351.AssetIndexLoaderService>(),
       ),
     );
     gh.lazySingleton<_i687.IngestDocumentUseCase>(
@@ -175,17 +197,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i632.QueryIntentClassifier>(),
       ),
     );
-    gh.lazySingleton<_i648.ModelDownloadRemoteDataSource>(
-      () => _i648.ModelDownloadRemoteDataSourceImpl(
-        downloadApi: gh<_i1046.ChatBotDownloadApi>(),
-        progressCubit: gh<_i685.ProgressIndicatorListenerCubit>(),
-      ),
-    );
-    gh.lazySingleton<_i539.IngestAssetIndexUseCase>(
-      () => _i539.IngestAssetIndexUseCase(
-        embeddingService: gh<_i754.IEmbeddingService>(),
-        ragRepository: gh<_i294.RagRepository>(),
-        assetIndexLoader: gh<_i351.AssetIndexLoaderService>(),
+    gh.lazySingleton<_i622.GetAudioToTextUC>(
+      () => _i622.GetAudioToTextUC(
+        audioToTextRepository: gh<_i1053.AudioToTextRepository>(),
       ),
     );
     gh.lazySingleton<_i796.RagCoordinator>(
@@ -199,20 +213,8 @@ extension GetItInjectableX on _i174.GetIt {
         ingestDocumentUseCase: gh<_i687.IngestDocumentUseCase>(),
       ),
     );
-    gh.lazySingleton<_i1053.AudioToTextRepository>(
-      () => _i648.AudioToTextRepositoryImpl(
-        audioMappper: gh<_i741.AudioMapper>(),
-        audioToTextMapper: gh<_i45.AudioToTextMapper>(),
-        localSpeechProcessor: gh<_i901.LocalSpeechProcessor>(),
-        modelDownloadRemoteDataSource:
-            gh<_i648.ModelDownloadRemoteDataSource>(),
-        apiConfig: gh<_i481.APIConfig>(),
-      ),
-    );
-    gh.lazySingleton<_i622.GetAudioToTextUC>(
-      () => _i622.GetAudioToTextUC(
-        audioToTextRepository: gh<_i1053.AudioToTextRepository>(),
-      ),
+    gh.factory<_i361.SpeechToTextCubit>(
+      () => _i361.SpeechToTextCubit(gh<_i622.GetAudioToTextUC>()),
     );
     gh.lazySingleton<_i1027.ChatBotRepository>(
       () => _i822.DocumentRagChatBotRepositoryImpl(
@@ -225,9 +227,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i921.ChatBotResponseUc>(
       () => _i921.ChatBotResponseUc(gh<_i1027.ChatBotRepository>()),
-    );
-    gh.factory<_i361.SpeechToTextCubit>(
-      () => _i361.SpeechToTextCubit(gh<_i622.GetAudioToTextUC>()),
     );
     gh.factory<_i46.ChatBotResponseCubit>(
       () => _i46.ChatBotResponseCubit(
