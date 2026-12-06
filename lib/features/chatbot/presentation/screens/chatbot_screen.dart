@@ -2,7 +2,6 @@ import 'package:chatbot/chat.dart';
 import 'package:chatbot/domain/entity/audio_entity.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:document_chatbot/features/chatbot/presentation/bloc/chatbot_cubit/chatbot_response_cubit.dart';
 import 'package:document_chatbot/features/chatbot/presentation/bloc/speech_to_text_cubit/speech_to_text_cubit.dart';
@@ -182,9 +181,7 @@ class _ChatBotScreenState extends State<ChatBotScreen>
                             Expanded(
                               child: ListView.builder(
                                 addAutomaticKeepAlives: true,
-                                scrollCacheExtent: ScrollCacheExtent.pixels(
-                                  _cacheExtent,
-                                ),
+                                cacheExtent: _cacheExtent,
                                 controller: _chatbotScreenCubit.controller,
                                 itemCount: state.listOfEntity.length,
                                 itemBuilder: (_, index) {

@@ -1,5 +1,3 @@
-library chatbot;
-
 import 'package:chatbot/core/constants/string_res.dart';
 import 'package:chatbot/core/styles/text_style.dart';
 import 'package:chatbot/presentation/controller/chat_controller.dart';
