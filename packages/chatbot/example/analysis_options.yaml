@@ -33,6 +33,7 @@ analyzer:
   exclude:
     - build/**
     - android/**
+    - ios/**
     
   # exclude:
   #   # - lib/src/**
