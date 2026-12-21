@@ -1,3 +1,4 @@
+import 'package:common/common.dart';
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 import 'package:document_chatbot/core_2/data/repository/repository.dart';
@@ -6,16 +7,19 @@ import 'package:document_chatbot/features/rag/data/model/document_chunk_model.da
 import 'package:document_chatbot/features/rag/domain/entity/document_chunk_entity.dart';
 import 'package:document_chatbot/features/rag/domain/entity/rag_response_entity.dart';
 import 'package:document_chatbot/features/rag/domain/repository/rag_repository.dart';
+import 'package:document_chatbot/features/rag/domain/services/i_llm_generation_service.dart';
 import 'package:document_chatbot/features/rag/data/mapper/document_chunk_mapper.dart';
 
 @LazySingleton(as: RagRepository)
 class RagRepositoryImpl extends Repository implements RagRepository {
   final VectorLocalDataSource vectorLocalDataSource;
   final DocumentChunkMapper mapper;
+  final ILlmGenerationService llmGenerationService;
 
   RagRepositoryImpl({
     required this.vectorLocalDataSource,
     required this.mapper,
+    required this.llmGenerationService,
   });
 
   @override
@@ -86,4 +90,12 @@ class RagRepositoryImpl extends Repository implements RagRepository {
 
   @override
   Future<void> close() => vectorLocalDataSource.close();
+
+  @override
+  Future<Either<Failure, String>> generateAnswer(String prompt) {
+    return runThroughFailureCatcher<String>(() async {
+      final answer = await llmGenerationService.generate(prompt);
+      return Right(answer);
+    });
+  }
 }

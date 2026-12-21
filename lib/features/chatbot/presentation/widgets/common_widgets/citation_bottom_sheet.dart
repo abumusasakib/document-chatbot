@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:common/common.dart';
+import 'package:llm_markdown_renderer/llm_markdown_renderer.dart';
 import 'package:document_chatbot/lang/localization_extension.dart';
 import 'package:document_chatbot/features/rag/domain/entity/rag_response_entity.dart';
 import 'package:document_chatbot/src/resources/bottomsheet_service/bottomsheet_service.dart';
@@ -39,7 +40,12 @@ class CitationBottomSheet {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
-                        '${ctx.tr.score}: ${(citation.score * 100).toStringAsFixed(1)}%',
+                        // citation.score is a hybrid ranking score (cosine
+                        // similarity plus lexical-match boosts), not a strict
+                        // probability — it can exceed 1.0 when a chunk scores
+                        // well on both signals. Clamp for display since this
+                        // badge is presented to the user as a percentage.
+                        '${ctx.tr.score}: ${(citation.score.clamp(0.0, 1.0) * 100).toStringAsFixed(1)}%',
                         style: TextStyle(color: Colors.teal.shade800, fontWeight: FontWeight.w600, fontSize: 12),
                       ),
                     ),
@@ -53,9 +59,9 @@ class CitationBottomSheet {
                 const Divider(height: 24),
                 Expanded(
                   child: SingleChildScrollView(
-                    child: Text(
-                      citation.chunk.content,
-                      style: const TextStyle(fontSize: 14, height: 1.5),
+                    child: StreamingMarkdown.static(
+                      data: citation.chunk.content,
+                      selectable: true,
                     ),
                   ),
                 ),

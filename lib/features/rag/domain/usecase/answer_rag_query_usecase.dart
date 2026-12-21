@@ -74,15 +74,18 @@ class AnswerRagQueryUseCase {
     // 5. Formulate prompt with self-attribution instructions for the LLM
     final prompt = _buildModelPrompt(trimmedQuery, citations);
 
-    // 6. Delegate answer generation to the LLM model
+    // 6. Delegate answer generation to the LLM model. Errors (e.g. a prompt
+    // that overflowed the model's context/batch size) are caught and logged
+    // at the repository level (see RagRepositoryImpl.generateAnswer /
+    // Repository.catcher) rather than here, so this failure mode isn't
+    // silently indistinguishable from a normal "model not ready" fallback.
     String answer;
     if (llmGenerationService.isModelReady) {
-      try {
-        answer = await llmGenerationService.generate(prompt);
-      } catch (_) {
-        // Fallback to grounded synthesis if LLM generation encounters an error
-        answer = _fallbackSynthesizeAnswer(trimmedQuery, citations);
-      }
+      final generationResult = await ragRepository.generateAnswer(prompt);
+      answer = generationResult.fold(
+        (_) => _fallbackSynthesizeAnswer(trimmedQuery, citations),
+        (generated) => generated,
+      );
     } else {
       // Model not yet loaded or initialized: synthesize directly
       answer = _fallbackSynthesizeAnswer(trimmedQuery, citations);
@@ -94,11 +97,29 @@ class AnswerRagQueryUseCase {
         .replaceAll(RegExp(r'<\|im_start\|>[^\n]*\n?'), '')
         .replaceAll(RegExp(r'<\|im_end\|>'), '')
         .replaceAll(RegExp(r'<\|[^|]+\|>'), '')
+        // Some models leak a special-token tag with its opening `<|` dropped
+        // (e.g. "mediate_feedback|> CloudCamp is..." or "_r:100|> Neuro is..."
+        // instead of "<|mediate_feedback|> ..."), which the pattern above
+        // never matches since it requires a leading `<|`. Strip a leading
+        // bare tag-like fragment (word chars, digits, `:`/`.`/`-`) before
+        // `|>` too.
+        .replaceFirst(RegExp(r'^[\w:.\-]{1,40}\|>\s*'), '')
         .replaceAll(RegExp(r'\n*\[References:[^\]]*\]', caseSensitive: false), '')
-        .trim();
+        .trim()
+        // Leftover stray special-token punctuation from a partially-matched
+        // tag (e.g. a lone "|" before the real answer starts) — strip any
+        // leading run of `< | >` and whitespace that precedes the first
+        // real letter/digit of the answer.
+        .replaceFirst(RegExp(r'^[<|>\s]+(?=[A-Za-z0-9])'), '');
 
     // Guard against malformed LLM template/tool-call artifacts (e.g. `|>{"template":...`)
-    if (cleanAnswer.startsWith('|>') || cleanAnswer.startsWith('{"template"')) {
+    // or a degenerate generation that was almost entirely special-token noise,
+    // leaving only stray punctuation (e.g. a lone ">") once stripped above —
+    // either renders as a blank/garbage bubble, so fall back to a grounded
+    // synthesis instead of showing it.
+    if (cleanAnswer.startsWith('|>') ||
+        cleanAnswer.startsWith('{"template"') ||
+        !RegExp(r'[A-Za-z0-9]').hasMatch(cleanAnswer)) {
       cleanAnswer = _fallbackSynthesizeAnswer(trimmedQuery, citations)
           .replaceAll(RegExp(r'\n*\[References:[^\]]*\]', caseSensitive: false), '')
           .trim();
@@ -124,13 +145,24 @@ class AnswerRagQueryUseCase {
           'Assistant:';
     }
 
-    // Contextual RAG question: provide retrieved context to the model
-    const maxContextChars = 4000;
+    // Contextual RAG question: provide retrieved context to the model.
+    //
+    // The GGUF model runs with contextSize/batchSize both 2048 (see
+    // chatbot_local_datasource.dart), and llm_llamacpp decodes the entire
+    // formatted prompt in a single batch — if the prompt's token count
+    // exceeds that ceiling, llama_decode fails outright ("Failed to
+    // evaluate prompt"), which silently falls back to _fallbackSynthesizeAnswer
+    // below instead of a real generated response. Citation chunks can run
+    // ~300-400 tokens each; up to 4 of them plus instructions and the chat
+    // template's own overhead can exceed 2048 tokens, so this budget must
+    // stay well under ContextSummarizerUtil's own documented safe margin
+    // (3500 chars / ~900 tokens) to leave headroom for everything else.
+    const maxContextChars = 2400;
     final contextBuffer = StringBuffer();
     for (int i = 0; i < citations.length; i++) {
       final chunk = citations[i].chunk;
-      final content = chunk.content.length > 1200
-          ? ContextSummarizerUtil.extractiveSummarize(chunk.content, maxChars: 1000)
+      final content = chunk.content.length > 900
+          ? ContextSummarizerUtil.extractiveSummarize(chunk.content, maxChars: 700)
           : chunk.content;
 
       contextBuffer.writeln(
@@ -168,6 +200,6 @@ class AnswerRagQueryUseCase {
 
     final top = citations.first.chunk;
     return 'Based on **${top.documentTitle}** (Section: *${top.sectionHeader}*):\n\n'
-        '${top.content.length > 350 ? "${top.content.substring(0, 350)}..." : top.content}';
+        '${top.content}';
   }
 }

@@ -15,14 +15,28 @@ class VectorLocalDataSourceImpl implements VectorLocalDataSource {
   bool _isNativeZvecAvailable = false;
   bool _initialized = false;
 
+  /// Whether to attempt opening the native zvec FFI index at all. Disable
+  /// in test environments (no compiled zvec dylib for the host platform is
+  /// bundled with the Flutter engine there) to skip straight to the
+  /// in-process cosine fallback instead of always failing the native path
+  /// first and logging a dlopen error on every test run.
+  final bool enableNativeZvec;
+
   VectorLocalDataSourceImpl({
     this.dimension = 256,
     this.collectionName = 'document_knowledge_base',
+    this.enableNativeZvec = true,
   });
 
   @override
   Future<void> initialize() async {
     if (_initialized) return;
+
+    if (!enableNativeZvec) {
+      _isNativeZvecAvailable = false;
+      _initialized = true;
+      return;
+    }
 
     try {
       try {
@@ -238,7 +252,7 @@ class VectorLocalDataSourceImpl implements VectorLocalDataSource {
                 headerLower.contains('about ')))
         ? 0.25
         : 0.0;
-    return 1.0 + baseScore.clamp(0.0, 1.0) + headerBoost + contentBoost + overviewBoost;
+    return baseScore.clamp(0.0, 1.0) + headerBoost + contentBoost + overviewBoost;
   }
 
   double _cosineSimilarity(List<double> v1, List<double> v2) {

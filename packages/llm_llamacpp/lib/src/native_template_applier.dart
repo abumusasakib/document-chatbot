@@ -20,8 +20,17 @@ String _applyNativeChatTemplate(
       chatMessages[i].content = contentPtr.cast();
     }
 
+    // Prefer the GGUF's own embedded chat template (e.g. Qwen2.5's actual
+    // Jinja-derived ChatML layout, including any default-system-message /
+    // tool-schema scaffolding) over passing nullptr, which this llama.cpp
+    // version can never resolve on its own and always falls through to
+    // _fallbackFormatMessages's hand-written guess — close in shape for
+    // ChatML models, but a mismatch is the most common cause of leaked
+    // special-token artifacts in generated output.
+    final tmpl = bindings.llama_model_chat_template(model, ffi.nullptr);
+
     final requiredSize = bindings.llama_chat_apply_template(
-      ffi.nullptr,
+      tmpl,
       chatMessages,
       messages.length,
       true,
@@ -36,7 +45,7 @@ String _applyNativeChatTemplate(
     final buffer = calloc<ffi.Char>(requiredSize + 1);
     try {
       final actualSize = bindings.llama_chat_apply_template(
-        ffi.nullptr,
+        tmpl,
         chatMessages,
         messages.length,
         true,

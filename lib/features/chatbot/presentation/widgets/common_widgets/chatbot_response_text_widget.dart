@@ -34,14 +34,32 @@ class ChatbotResponseTextWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final widgetWidth = (MediaQuery.of(context).size.width) - 165;
     // StreamingMarkdown takes a MarkdownTheme, not a plain TextStyle — when
-    // none is supplied it derives its body color from the ambient
-    // ThemeData's onSurface color (near-black), which is illegible on this
-    // card's dark green background. [style] (chatComponentTitleStyle, white)
-    // is this widget's own intended text color, so thread it through here
-    // rather than let the markdown renderer pick its own fallback.
-    final markdownTheme = MarkdownTheme.fromTheme(
-      Theme.of(context),
-    ).copyWith(bodyStyle: style);
+    // none is supplied it derives every text color (body, links, inline
+    // code, etc.) from the ambient ThemeData's onSurface/primary colors
+    // (near-black/dark), which is illegible on this card's dark green
+    // background. [style] (chatComponentTitleStyle, white) is this widget's
+    // own intended text color, so thread a legible color through every
+    // text-bearing field rather than only bodyStyle, which still left
+    // links and inline code dark-on-dark.
+    final baseTheme = MarkdownTheme.fromTheme(Theme.of(context));
+    final onDark = style?.color ?? Colors.white;
+    final markdownTheme = baseTheme.copyWith(
+      bodyStyle: style,
+      linkStyle: baseTheme.linkStyle.copyWith(
+        color: onDark,
+        decorationColor: onDark,
+      ),
+      inlineCodeStyle: baseTheme.inlineCodeStyle.copyWith(
+        color: onDark,
+        backgroundColor: onDark.withValues(alpha: 0.15),
+      ),
+      codeBlockStyle: baseTheme.codeBlockStyle.copyWith(color: onDark),
+      codeBlockHeaderStyle: baseTheme.codeBlockHeaderStyle.copyWith(
+        color: onDark,
+      ),
+      blockquoteStyle: baseTheme.blockquoteStyle.copyWith(color: onDark),
+      tableHeaderStyle: baseTheme.tableHeaderStyle.copyWith(color: onDark),
+    );
     return Align(
       alignment: Alignment.topLeft,
       child: Card(

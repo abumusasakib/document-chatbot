@@ -83,7 +83,12 @@ Stream<LLMChunk> _streamChatImpl(
   final inferenceStream = PersistentInferenceIsolate.instance.runInference(
     modelPath: modelPath,
     prompt: '',
-    stopTokens: const [],
+    // ChatML models (e.g. Qwen2.5) signal end-of-turn with <|im_end|>; without
+    // an explicit stop sequence here, generation only ends on EOS/context
+    // limit, so any leaked/garbled special-token fragment the model samples
+    // keeps getting appended to the visible output instead of truncating
+    // the turn cleanly.
+    stopTokens: const ['<|im_end|>'],
     contextSize: repo.contextSize,
     batchSize: repo.batchSize,
     threads: repo.threads,

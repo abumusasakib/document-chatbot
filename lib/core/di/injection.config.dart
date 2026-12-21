@@ -157,6 +157,7 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i211.RagRepositoryImpl(
         vectorLocalDataSource: gh<_i927.VectorLocalDataSource>(),
         mapper: gh<_i455.DocumentChunkMapper>(),
+        llmGenerationService: gh<_i422.ILlmGenerationService>(),
       ),
     );
     gh.lazySingleton<_i648.ModelDownloadRemoteDataSource>(
